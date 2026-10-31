@@ -218,3 +218,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+backend.hcl
+*.tfvars
+*.tfplan
+crash.log
+.terraform.tfstate.lock.info
