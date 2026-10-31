@@ -17,8 +17,8 @@ provider "azurerm" {
 }
 
 # Create a resource group
-resource "azurerm_resource_group" "databricks" {
-  name     = "example-resources"
-  location = "eastus2"
+resource "azurerm_resource_group" "rg" {
+  name     = "databricks"
+  location = "eastus"
 }
 
