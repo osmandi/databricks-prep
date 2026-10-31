@@ -1,2 +1,3 @@
-# azure-databricks-cert-data-engineering-pro-prep
+# Azure Databricks certification Data Engineer professional
+
 Preparation to the Databricks Data Engineer Professional certification using Azure Databricks
