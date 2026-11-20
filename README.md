@@ -7,7 +7,6 @@ Tools:
 - Azure
 - Databricks
 
-Prueba
 
 Terraform init:
 ```
