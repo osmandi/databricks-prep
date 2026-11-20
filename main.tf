@@ -49,16 +49,19 @@ resource "azurerm_databricks_workspace" "dw" {
   name                        = "databricks-prep"
   resource_group_name         = azurerm_resource_group.rg.name
   location                    = azurerm_resource_group.rg.location
-  sku                         = "premium"
+  # trial/premium
+  ##the trial is free for 14 days but without Serverless
+  sku                         = "trial"
 
   managed_resource_group_name = local.managed_resource_name
 
   depends_on = [terraform_data.managed_rg_cleanup]
 
-
-  #custom_parameters {
-  #  no_public_ip = false # Not NAT gateway creation, save about 30 USD/Month. Each cluster will #have a Public IP
-  #}
+  custom_parameters {
+    # Changing to false to not NAT gateway creation, save about 30 USD/Month.
+    ## but each cluster will have a Public IP
+    no_public_ip = true
+  }
 }
 
 # Output
