@@ -8,3 +8,12 @@ Tools:
 - Databricks
 
 Prueba
+
+Terraform init:
+```
+terraform init -backend-config <backend-file.hcl>
+```
+
+```
+dtabricks auth login --host <host_name>
+```
