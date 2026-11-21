@@ -2,20 +2,57 @@ bundle:
   name: databricks-prep
 
 variables:
+  warehouse_id:
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
   catalog:
-    description: Unity Catalog name
-    default: main
-  schema:
-    description: Schema to put the table
-    default: default
-  table:
-    description: Output table name
-    default: synthetic_orders
-  num_rows:
-    description: Quantity of rows to insert in the table
-    default: 1000
+    description: Default catalog name.
+    default: main # Put your catalog name here
 
 resources:
+
+  schemas:
+    raw:
+      catalog_name: ${var.catalog}
+      name: raw
+      comment: Data raw
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: Medallion architecture Bronze
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: Medallion architecture Silver
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: Medallion architecture Gold
+    ops:
+      catalog_name: ${var.catalog}
+      name: ops
+      comment: checkpoints, logs and libs
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.raw.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Incoming files
+    checkpoints:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.ops.name}
+      name: checkpoints
+      volume_type: MANAGED
+      comment: Streaming checkpoints
+    libs:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.ops.name}
+      name: libs
+      volume_type: MANAGED
+      comment: Wheels for testing
+
   clusters:
     single_node_cluster:
       cluster_name: dev
@@ -36,22 +73,22 @@ resources:
         ResourceClass: SingleNode
 
   jobs:
-    insert_synthetic_data:
-      name: insert_synthetic_data
+
+    setup:
+      name: setup
+
       tasks:
-        - task_key: insert_data
+        - task_key: static_data
           existing_cluster_id: ${resources.clusters.single_node_cluster.id}
           spark_python_task:
-            python_file: ./src/insert_synthetic_data.py
+            python_file: ./src/static_data.py
             parameters:
               - "--catalog"
               - "${var.catalog}"
-              - "--schema"
-              - "${var.schema}"
-              - "--table"
-              - "${var.table}"
-              - "--num-rows"
-              - "${var.num_rows}"
+              - "--raw"
+              - ${resources.schemas.raw.name}
+
+
 
 targets:
   dev:
