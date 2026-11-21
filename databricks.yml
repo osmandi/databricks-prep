@@ -1,0 +1,63 @@
+bundle:
+  name: databricks-prep
+
+variables:
+  catalog:
+    description: Unity Catalog name
+    default: main
+  schema:
+    description: Schema to put the table
+    default: default
+  table:
+    description: Output table name
+    default: synthetic_orders
+  num_rows:
+    description: Quantity of rows to insert in the table
+    default: 1000
+
+resources:
+  clusters:
+    single_node_cluster:
+      cluster_name: dev
+      spark_version: 18.x-scala2.13
+      node_type_id: Standard_D4pds_v6
+      num_workers: 0
+      autotermination_minutes: 10
+      data_security_mode: SINGLE_USER
+      # Usage Azure Spots to reduce costs
+      azure_attributes:
+        #first_on_demand: 0 # The driver is not on-demand
+        availability: SPOT_WITH_FALLBACK_AZURE # Use on-demand as fallback
+        spot_bid_max_price: -1 # The lowest price
+      spark_conf:
+        spark.databricks.cluster.profile: singleNode
+        spark.master: "local[*]"
+      custom_tags:
+        ResourceClass: SingleNode
+
+  jobs:
+    insert_synthetic_data:
+      name: insert_synthetic_data
+      tasks:
+        - task_key: insert_data
+          existing_cluster_id: ${resources.clusters.single_node_cluster.id}
+          spark_python_task:
+            python_file: ./src/insert_synthetic_data.py
+            parameters:
+              - "--catalog"
+              - "${var.catalog}"
+              - "--schema"
+              - "${var.schema}"
+              - "--table"
+              - "${var.table}"
+              - "--num-rows"
+              - "${var.num_rows}"
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+scripts:
+  ingestion:
+    content: databricks bundle run insert_synthetic_data
