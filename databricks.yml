@@ -3,13 +3,22 @@ bundle:
 
 variables:
   warehouse_id:
+    description: Default Warehouse Serverless
     lookup:
       warehouse: "Serverless Starter Warehouse"
   catalog:
-    description: Default catalog name.
-    default: main # Put your catalog name here
+    description: Catalog name
+    default: lab
+  storage_root:
+    description: Storage root path to use in the Unity Catalog. Overwrite this.
 
 resources:
+
+  catalogs:
+    lab:
+      name: ${var.catalog}
+      comment: Catalog for his laboratory
+      storage_root: ${var.storage_root}
 
   schemas:
     raw:
@@ -53,42 +62,40 @@ resources:
       volume_type: MANAGED
       comment: Wheels for testing
 
-  clusters:
-    single_node_cluster:
-      cluster_name: dev
-      spark_version: 18.x-scala2.13
-      node_type_id: Standard_D4pds_v6
-      num_workers: 0
-      autotermination_minutes: 10
-      data_security_mode: SINGLE_USER
-      # Usage Azure Spots to reduce costs
-      azure_attributes:
-        #first_on_demand: 0 # The driver is not on-demand
-        availability: SPOT_WITH_FALLBACK_AZURE # Use on-demand as fallback
-        spot_bid_max_price: -1 # The lowest price
-      spark_conf:
-        spark.databricks.cluster.profile: singleNode
-        spark.master: "local[*]"
-      custom_tags:
-        ResourceClass: SingleNode
+  #clusters:
+  #  single_node_cluster:
+  #    cluster_name: dev
+  #    spark_version: 18.x-scala2.13
+  #    node_type_id: Standard_D4pds_v6
+  #    num_workers: 0
+  #    autotermination_minutes: 10
+  #    data_security_mode: SINGLE_USER
+  #    # Usage Azure Spots to reduce costs
+  #    azure_attributes:
+  #      #first_on_demand: 0 # The driver is not on-demand
+  #      availability: SPOT_WITH_FALLBACK_AZURE # Use on-demand as fallback
+  #      spot_bid_max_price: -1 # The lowest price
+  #    spark_conf:
+  #      spark.databricks.cluster.profile: singleNode
+  #      spark.master: "local[*]"
+  #    custom_tags:
+  #      ResourceClass: SingleNode
 
-  jobs:
+  #jobs:
 
-    setup:
-      name: setup
+  #  setup:
+  #    name: setup
 
-      tasks:
-        - task_key: static_data
-          existing_cluster_id: ${resources.clusters.single_node_cluster.id}
-          spark_python_task:
-            python_file: ./src/static_data.py
-            parameters:
-              - "--catalog"
-              - "${var.catalog}"
-              - "--raw"
-              - ${resources.schemas.raw.name}
-
-
+  #    tasks:
+  #      - task_key: static_data
+  #        existing_cluster_id: ${resources.clusters.single_node_cluster.id}
+  #        spark_python_task:
+  #          python_file: ./src/static_data.py
+  #          parameters:
+  #            - "--catalog"
+  #            - "${var.catalog}"
+  #            - "--raw"
+  #            - ${resources.schemas.raw.name}
 
 targets:
   dev:
