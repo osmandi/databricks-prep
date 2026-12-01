@@ -3,105 +3,30 @@ bundle:
 
 variables:
   warehouse_id:
-    description: Default Warehouse Serverless
+    description: Default Warehouse Serverless id
     lookup:
       warehouse: "Serverless Starter Warehouse"
-  catalog:
-    description: Catalog name
-    default: lab
-  storage_root:
-    description: Storage root path to use in the Unity Catalog. Overwrite this.
 
 resources:
-
-  catalogs:
-    lab:
-      name: ${var.catalog}
-      comment: Catalog for his laboratory
-      storage_root: ${var.storage_root}
-
-  schemas:
-    raw:
-      catalog_name: ${var.catalog}
-      name: raw
-      comment: Data raw
-    bronze:
-      catalog_name: ${var.catalog}
-      name: bronze
-      comment: Medallion architecture Bronze
-    silver:
-      catalog_name: ${var.catalog}
-      name: silver
-      comment: Medallion architecture Silver
-    gold:
-      catalog_name: ${var.catalog}
-      name: gold
-      comment: Medallion architecture Gold
-    ops:
-      catalog_name: ${var.catalog}
-      name: ops
-      comment: checkpoints, logs and libs
-
-  volumes:
-    landing:
-      catalog_name: ${var.catalog}
-      schema_name: ${resources.schemas.raw.name}
-      name: landing
-      volume_type: MANAGED
-      comment: Incoming files
-    checkpoints:
-      catalog_name: ${var.catalog}
-      schema_name: ${resources.schemas.ops.name}
-      name: checkpoints
-      volume_type: MANAGED
-      comment: Streaming checkpoints
-    libs:
-      catalog_name: ${var.catalog}
-      schema_name: ${resources.schemas.ops.name}
-      name: libs
-      volume_type: MANAGED
-      comment: Wheels for testing
-
-  #clusters:
-  #  single_node_cluster:
-  #    cluster_name: dev
-  #    spark_version: 18.x-scala2.13
-  #    node_type_id: Standard_D4pds_v6
-  #    num_workers: 0
-  #    autotermination_minutes: 10
-  #    data_security_mode: SINGLE_USER
-  #    # Usage Azure Spots to reduce costs
-  #    azure_attributes:
-  #      #first_on_demand: 0 # The driver is not on-demand
-  #      availability: SPOT_WITH_FALLBACK_AZURE # Use on-demand as fallback
-  #      spot_bid_max_price: -1 # The lowest price
-  #    spark_conf:
-  #      spark.databricks.cluster.profile: singleNode
-  #      spark.master: "local[*]"
-  #    custom_tags:
-  #      ResourceClass: SingleNode
-
-  #jobs:
-
-  #  setup:
-  #    name: setup
-
-  #    tasks:
-  #      - task_key: static_data
-  #        existing_cluster_id: ${resources.clusters.single_node_cluster.id}
-  #        spark_python_task:
-  #          python_file: ./src/static_data.py
-  #          parameters:
-  #            - "--catalog"
-  #            - "${var.catalog}"
-  #            - "--raw"
-  #            - ${resources.schemas.raw.name}
+  clusters:
+    single_node_cluster:
+      cluster_name: dev
+      spark_version: 18.x-scala2.13
+      node_type_id: Standard_D4pds_v6
+      num_workers: 0
+      autotermination_minutes: 10
+      data_security_mode: SINGLE_USER
+      # Usage Azure Spots to reduce costs
+      azure_attributes:
+        availability: SPOT_WITH_FALLBACK_AZURE # Use on-demand as fallback
+        spot_bid_max_price: -1 # The lowest price
+      spark_conf:
+        spark.databricks.cluster.profile: singleNode
+        spark.master: "local[*]"
+      custom_tags:
+        ResourceClass: SingleNode
 
 targets:
   dev:
     mode: development
     default: true
-
-scripts:
-  ingestion:
-    content: databricks bundle run insert_synthetic_data

@@ -27,11 +27,11 @@ resource "azurerm_resource_group" "rg" {
   location = local.location
 }
 
-#resource "azurerm_network_watcher" "nw" {
-#  name = "NetworkWatcherRG"
-#  location = azurerm_resource_group.rg.location
-#  resource_group_name = azurerm_resource_group.rg.name
-#}
+resource "azurerm_network_watcher" "nw" {
+  name = "NetworkWatcherRG"
+  location = azurerm_resource_group.rg.location
+  resource_group_name = azurerm_resource_group.rg.name
+}
 
 resource "terraform_data" "managed_rg_cleanup" {
   input = local.managed_resource_name
@@ -50,7 +50,8 @@ resource "azurerm_databricks_workspace" "dw" {
   location            = azurerm_resource_group.rg.location
 
   # trial/premium
-  ## trial: DBU free for 14 days but not compatible with Azure Free
+  ## trial: DBU free for 14 days but not compatible with Azure Free.
+  ## If you're using Azure Free, use premium instead.
   sku = "trial"
 
   managed_resource_group_name = local.managed_resource_name
