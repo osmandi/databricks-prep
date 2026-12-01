@@ -47,3 +47,5 @@ databricks bundle destroy
 ## Remember to prompt 'yes'
 terraform destroy
 ```
+
+>Note: if the Terraform fails by timeout, you can go to Azure Portal and delete the resources directly in there.
