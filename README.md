@@ -8,6 +8,7 @@ Preparation to the Databricks Data Engineer Professional certification using Azu
 
 - `az`: Azure CLI authenticated to an Azure subscription active.
 - `databricks`: Databricks CLI and authenticate to the Azure Databricks Workspace.
+- Create your Azure Budget to avoid any surprise on your bill.
 
 ## Resources creation
 
